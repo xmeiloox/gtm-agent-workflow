@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTM agent workflow: replay a run</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root { --bg: #ffffff; --plate: #f4f5f6; --ink: #14181a; --mute: #536068; --line: #b4bbbd; --sig: #2446b5;
+          --sans: "IBM Plex Sans", Arial, sans-serif; --head: "IBM Plex Sans Condensed", Arial, sans-serif; --mono: "IBM Plex Mono", monospace; }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--sans); max-width: 1040px; margin: 0 auto; padding: 24px; }
+  h1, h2, h3 { font-family: var(--head); font-weight: 600; margin: 24px 0 8px; }
+  h1 { border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+  .code, .mono { font-family: var(--mono); font-size: 13px; }
+  .code { color: var(--sig); }
+  .sheet { font-family: var(--mono); color: var(--sig); font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  td, th { border-top: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  button, select { font: 14px var(--sans); border: 1px solid var(--ink); background: var(--bg); padding: 6px 12px; cursor: pointer; }
+  button.primary { background: var(--ink); color: var(--bg); }
+  .event { border-top: 1px solid var(--line); padding: 8px 0; }
+  .event .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+  .event ul { margin: 4px 0 0 20px; color: var(--mute); font-size: 14px; }
+  .tag { font-family: var(--mono); font-size: 12px; border: 1px solid var(--ink); padding: 0 6px; }
+  .fail .tag { background: var(--sig); color: #fff; border-color: var(--sig); }
+  .wait .tag { border-style: dashed; }
+  #result { border-top: 2px solid var(--ink); margin-top: 16px; }
+  dt { font-family: var(--mono); color: var(--sig); font-size: 13px; margin-top: 8px; }
+  dd { margin: 0 0 0 0; }
+  .note { color: var(--mute); font-size: 14px; }
+  #flow { display: flex; align-items: stretch; gap: 0; margin: 6px -6px; padding: 6px; overflow-x: auto; }
+  .node { border: 1px solid var(--ink); padding: 8px; min-width: 120px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+  .node small { color: var(--mute); font-family: var(--mono); font-size: 11px; }
+  .node i { font-style: normal; font-family: var(--mono); font-size: 11px; min-height: 14px; }
+  .node.now { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .node.pass i { color: var(--ink); }
+  .node.fail { background: var(--sig); color: #fff; border-color: var(--sig); }
+  .node.fail small, .node.fail .code { color: #fff; }
+  .node.wait { border-style: dashed; }
+  .node.stop { margin-left: 24px; border-style: dotted; }
+  .arrow { align-self: center; width: 18px; border-top: 1px solid var(--ink); position: relative; }
+  .arrow::after { content: ""; position: absolute; right: 0; top: -4px; border-left: 6px solid var(--ink); border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+  .why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; font-size: 14px; }
+  .why b { font-family: var(--head); display: block; }
+  @media (max-width: 760px) { .why { grid-template-columns: 1fr; } }
+  /* Phones: wide tables scroll inside themselves, never the page. */
+  input[type=file] { max-width:100%; }
+  @media (max-width:640px) { table { display:block; overflow-x:auto; } }
+</style>
+</head>
+<body>
+<div class="sheet">GA · GTM AGENT WORKFLOW · SAMPLE DATA</div>
+<h1>Watch a launch run through five steps</h1>
+<p class="note">A recorded run of <span class="mono">gtm_agent.py</span> on made-up launch files. Each step shows the model, tokens, cost, time and the check it had to pass. Costs use sample prices; times are simulated by the stub model.</p>
+<p>
+  <select id="pick"><option value="examples/recorded_run.json">Run 1: passes after one escalation</option>
+  <option value="examples/recorded_run_blocked.json">Run 2: the brief demands an overclaim</option></select>
+  <button class="primary" id="next">Next step</button> <button id="all">Play all</button> <button id="reset">Restart</button>
+  <span class="mono" id="totals"></span>
+</p>
+<div id="flow"></div>
+<div class="why">
+  <div><b>Rules before models</b>Research and three of the checks are plain code. A model is never asked whether a number appears in a sentence.</div>
+  <div><b>Cheap first, big on failure</b>The small model drafts. The large one is paid for only after a check fails, and two failures stop the run.</div>
+  <div><b>A cold reviewer and a person</b>The reviewer never sees drafts or their reasoning. Nothing sends until a person approves, and the send is a dry run.</div>
+</div>
+<h2>The lead's plan</h2>
+<table><thead><tr><th>Task</th><th>Agent</th><th>Goal</th><th>Route</th><th>Sees</th></tr></thead><tbody id="plan"></tbody></table>
+<p class="note">Withheld from every agent: <span class="mono" id="withheld"></span></p>
+<h2>Run log</h2>
+<div id="log"></div>
+<div id="result"></div>
+<script src="demo.js"></script>
+<script>
+  let step, config;
+  async function load() {
+    config = config || await (await fetch("config.json")).json();
+    const run = await (await fetch(document.getElementById("pick").value)).json();
+    document.getElementById("totals").textContent = "";
+    step = startReplay(run, config, document);
+  }
+  document.getElementById("next").onclick = () => step();
+  document.getElementById("all").onclick = () => { const t = setInterval(() => { if (!step()) clearInterval(t); }, 700); };
+  document.getElementById("reset").onclick = load;
+  document.getElementById("pick").onchange = load;
+  load();
+</script>
+</body>
+</html>

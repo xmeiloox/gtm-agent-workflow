@@ -1,0 +1,16 @@
+{
+  "models": {
+    "small": {"stub": "stub-small", "live": "claude-haiku-5-5", "usd_per_mtok_in": 1.0, "usd_per_mtok_out": 5.0},
+    "large": {"stub": "stub-large", "live": "claude-sonnet-5-6", "usd_per_mtok_in": 3.0, "usd_per_mtok_out": 15.0}
+  },
+  "price_note": "Sample prices so the cost column has numbers. Check the current price list before trusting it.",
+  "ladder": ["small", "large"],
+  "max_attempts": 2,
+  "spend_cap_usd": 0.25,
+  "blocked_fields": ["internal_pipeline_value", "beta_contact_name", "beta_contact_email", "panel_contact_phone", "account_arr"],
+  "evidence_fields": ["fact", "survey", "pricing"],
+  "strong_words": ["fastest", "best", "only", "leading", "never", "always", "guaranteed", "first", "unmatched", "#1"],
+  "number_words": ["twice", "double", "half", "triple", "2x", "3x", "10x"],
+  "banned_words": ["revolutionary", "game-changing", "seamless", "cutting-edge", "supercharge"],
+  "limits": {"email_subject": 60, "email_body": 900, "linkedin": 700, "in_app": 140}
+}

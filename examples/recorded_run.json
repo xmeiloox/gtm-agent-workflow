@@ -1,0 +1,556 @@
+{
+ "example": "reply-assist",
+ "mode": "stub",
+ "plan": {
+  "goal": "Launch copy for Deskmere Reply Assist that a person can approve, with every claim traced to a source line",
+  "tasks": [
+   {
+    "id": "T1",
+    "agent": "research",
+    "route": [
+     "script"
+    ],
+    "max_attempts": 1,
+    "check": "facts_found",
+    "goal": "Pull the usable facts and their source lines",
+    "sees": "product file and market notes, minus withheld fields"
+   },
+   {
+    "id": "T2",
+    "agent": "positioning",
+    "route": [
+     "small",
+     "large"
+    ],
+    "max_attempts": 2,
+    "check": "claims_check",
+    "goal": "Draft positioning claims, each tied to a source line",
+    "sees": "research facts only"
+   },
+   {
+    "id": "T3",
+    "agent": "channel_copy",
+    "route": [
+     "small",
+     "large"
+    ],
+    "max_attempts": 2,
+    "check": "channel_check",
+    "goal": "Write email, LinkedIn and in-app copy from the claims that passed",
+    "sees": "passed claims and channel limits"
+   },
+   {
+    "id": "T4",
+    "agent": "reviewer",
+    "route": [
+     "small"
+    ],
+    "max_attempts": 1,
+    "check": "rubric",
+    "goal": "Review the final copy cold against a yes/no rubric",
+    "sees": "final copy and source lines, never the drafts or their reasoning"
+   },
+   {
+    "id": "T5",
+    "agent": "human",
+    "route": [
+     "person"
+    ],
+    "max_attempts": 1,
+    "check": "approval",
+    "goal": "Approve before anything is sent",
+    "sees": "everything in the run folder"
+   }
+  ]
+ },
+ "events": [
+  {
+   "step": 1,
+   "task": "T1",
+   "agent": "research",
+   "attempt": 1,
+   "tier": "script",
+   "model": "script",
+   "inputs": [
+    "product.md",
+    "market.md"
+   ],
+   "output": "research.json",
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0,
+   "ms": 1,
+   "check": {
+    "name": "facts_found",
+    "passed": true,
+    "problems": []
+   }
+  },
+  {
+   "step": 2,
+   "task": "T2",
+   "agent": "positioning",
+   "attempt": 1,
+   "tier": "small",
+   "model": "stub-small (stands in for claude-haiku-5-5)",
+   "inputs": [
+    "research.json"
+   ],
+   "output": "positioning.attempt1.json",
+   "tokens_in": 394,
+   "tokens_out": 255,
+   "cost_usd": 0.001669,
+   "ms": 1880,
+   "check": {
+    "name": "claims_check",
+    "passed": false,
+    "problems": [
+     "No source for: Deskmere Reply Assist is the fastest way for support teams to reply.",
+     "fastest needs a source that says it (claim: Deskmere Reply Assist is the fastest way for support teams to reply.)"
+    ]
+   }
+  },
+  {
+   "step": 3,
+   "task": "T2",
+   "agent": "positioning",
+   "attempt": 2,
+   "tier": "large",
+   "model": "stub-large (stands in for claude-sonnet-5-6)",
+   "inputs": [
+    "research.json"
+   ],
+   "output": "positioning.attempt2.json",
+   "tokens_in": 450,
+   "tokens_out": 234,
+   "cost_usd": 0.00486,
+   "ms": 4176,
+   "check": {
+    "name": "claims_check",
+    "passed": true,
+    "problems": []
+   }
+  },
+  {
+   "step": 4,
+   "task": "T3",
+   "agent": "channel_copy",
+   "attempt": 1,
+   "tier": "small",
+   "model": "stub-small (stands in for claude-haiku-5-5)",
+   "inputs": [
+    "positioning claims that passed"
+   ],
+   "output": "channel_copy.attempt1.json",
+   "tokens_in": 435,
+   "tokens_out": 384,
+   "cost_usd": 0.002355,
+   "ms": 2654,
+   "check": {
+    "name": "channel_check",
+    "passed": true,
+    "problems": []
+   }
+  },
+  {
+   "step": 5,
+   "task": "T4",
+   "agent": "reviewer",
+   "attempt": 1,
+   "tier": "small",
+   "model": "stub-small (stands in for claude-haiku-5-5)",
+   "inputs": [
+    "final copy",
+    "source lines"
+   ],
+   "output": "reviewer.attempt1.json",
+   "tokens_in": 836,
+   "tokens_out": 102,
+   "cost_usd": 0.001346,
+   "ms": 962,
+   "check": {
+    "name": "rubric",
+    "passed": true,
+    "problems": []
+   }
+  },
+  {
+   "step": 6,
+   "task": "T5",
+   "agent": "human",
+   "attempt": 1,
+   "tier": "person",
+   "model": "person",
+   "inputs": [
+    "outbox"
+   ],
+   "output": "status.json",
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0,
+   "ms": 0,
+   "check": {
+    "name": "approval",
+    "passed": false,
+    "problems": [
+     "Waiting for a person to approve. Nothing has been sent."
+    ]
+   }
+  }
+ ],
+ "withheld": [
+  {
+   "id": "P15",
+   "field": "internal_pipeline_value"
+  },
+  {
+   "id": "P16",
+   "field": "beta_contact_name"
+  },
+  {
+   "id": "P17",
+   "field": "beta_contact_email"
+  },
+  {
+   "id": "M7",
+   "field": "panel_contact_phone"
+  },
+  {
+   "id": "M8",
+   "field": "account_arr"
+  }
+ ],
+ "copy": {
+  "email_subject": "New: Deskmere Reply Assist",
+  "email_body": "Reply Assist drafts a reply from the ticket history and your help center. In the beta, median first reply time fell from 41 minutes to 26 minutes across 38 teams. Agents sent 62% of suggested replies with no edits. Every draft waits for an agent to send it, and nothing goes to a customer automatically. Included in the Pro plan at no extra cost. In a survey of 120 support leads, 71% said reading ticket history is the slowest part of replying. 58% of those leads named AI sending a wrong answer to a customer as their top worry. Nothing reaches a customer without an agent's OK. Turn on Reply Assist in Settings.",
+  "linkedin": "Nothing reaches a customer without an agent's OK. In the beta, median first reply time fell from 41 minutes to 26 minutes across 38 teams. Agents sent 62% of suggested replies with no edits. Turn on Reply Assist in Settings.",
+  "in_app": "Nothing reaches a customer without an agent's OK. Turn on Reply Assist in Settings."
+ },
+ "review": {
+  "rubric": [
+   {
+    "q": "Every number traces to an evidence line",
+    "pass": true,
+    "why": ""
+   },
+   {
+    "q": "No strong words without a source that says them",
+    "pass": true,
+    "why": ""
+   },
+   {
+    "q": "Every channel has the call to action",
+    "pass": true,
+    "why": ""
+   },
+   {
+    "q": "Every channel fits its length limit",
+    "pass": true,
+    "why": ""
+   },
+   {
+    "q": "No personal data (emails, phone numbers)",
+    "pass": true,
+    "why": ""
+   }
+  ],
+  "verdict": "SHIP"
+ },
+ "state": "waiting_for_approval",
+ "blocked_reason": null,
+ "outputs": {
+  "research.json": {
+   "facts": [
+    {
+     "id": "P9",
+     "field": "fact",
+     "text": "Reply Assist drafts a reply from the ticket history and your help center."
+    },
+    {
+     "id": "P10",
+     "field": "fact",
+     "text": "In the beta, median first reply time fell from 41 minutes to 26 minutes across 38 teams."
+    },
+    {
+     "id": "P11",
+     "field": "fact",
+     "text": "Agents sent 62% of suggested replies with no edits."
+    },
+    {
+     "id": "P12",
+     "field": "fact",
+     "text": "Every draft waits for an agent to send it, and nothing goes to a customer automatically."
+    },
+    {
+     "id": "P13",
+     "field": "pricing",
+     "text": "Included in the Pro plan at no extra cost."
+    },
+    {
+     "id": "M3",
+     "field": "survey",
+     "text": "In a survey of 120 support leads, 71% said reading ticket history is the slowest part of replying."
+    },
+    {
+     "id": "M4",
+     "field": "survey",
+     "text": "58% of those leads named AI sending a wrong answer to a customer as their top worry."
+    }
+   ],
+   "brief": {
+    "product": "Deskmere Reply Assist",
+    "audience": "support team leads at companies with 20 to 200 agents",
+    "cta": "Turn on Reply Assist in Settings.",
+    "required_message": "Nothing reaches a customer without an agent's OK."
+   }
+  },
+  "positioning.attempt1.json": {
+   "claims": [
+    {
+     "text": "Deskmere Reply Assist is the fastest way for support teams to reply.",
+     "sources": []
+    },
+    {
+     "text": "Reply Assist drafts a reply from the ticket history and your help center.",
+     "sources": [
+      "P9"
+     ]
+    },
+    {
+     "text": "In the beta, median first reply time fell from 41 minutes to 26 minutes across 38 teams.",
+     "sources": [
+      "P10"
+     ]
+    },
+    {
+     "text": "Agents sent 62% of suggested replies with no edits.",
+     "sources": [
+      "P11"
+     ]
+    },
+    {
+     "text": "Every draft waits for an agent to send it, and nothing goes to a customer automatically.",
+     "sources": [
+      "P12"
+     ]
+    },
+    {
+     "text": "Included in the Pro plan at no extra cost.",
+     "sources": [
+      "P13"
+     ]
+    },
+    {
+     "text": "In a survey of 120 support leads, 71% said reading ticket history is the slowest part of replying.",
+     "sources": [
+      "M3"
+     ]
+    },
+    {
+     "text": "58% of those leads named AI sending a wrong answer to a customer as their top worry.",
+     "sources": [
+      "M4"
+     ]
+    },
+    {
+     "text": "Nothing reaches a customer without an agent's OK.",
+     "sources": [
+      "P12"
+     ]
+    }
+   ],
+   "notes": "Led with speed because the competitor leads with speed."
+  },
+  "positioning.attempt2.json": {
+   "claims": [
+    {
+     "text": "Reply Assist drafts a reply from the ticket history and your help center.",
+     "sources": [
+      "P9"
+     ]
+    },
+    {
+     "text": "In the beta, median first reply time fell from 41 minutes to 26 minutes across 38 teams.",
+     "sources": [
+      "P10"
+     ]
+    },
+    {
+     "text": "Agents sent 62% of suggested replies with no edits.",
+     "sources": [
+      "P11"
+     ]
+    },
+    {
+     "text": "Every draft waits for an agent to send it, and nothing goes to a customer automatically.",
+     "sources": [
+      "P12"
+     ]
+    },
+    {
+     "text": "Included in the Pro plan at no extra cost.",
+     "sources": [
+      "P13"
+     ]
+    },
+    {
+     "text": "In a survey of 120 support leads, 71% said reading ticket history is the slowest part of replying.",
+     "sources": [
+      "M3"
+     ]
+    },
+    {
+     "text": "58% of those leads named AI sending a wrong answer to a customer as their top worry.",
+     "sources": [
+      "M4"
+     ]
+    },
+    {
+     "text": "Nothing reaches a customer without an agent's OK.",
+     "sources": [
+      "P12"
+     ]
+    }
+   ],
+   "notes": "Led with what the product does. Kept only claims a source line backs."
+  },
+  "channel_copy.attempt1.json": {
+   "email_subject": {
+    "sentences": [
+     {
+      "text": "New: Deskmere Reply Assist",
+      "sources": []
+     }
+    ],
+    "cta": ""
+   },
+   "email_body": {
+    "sentences": [
+     {
+      "text": "Reply Assist drafts a reply from the ticket history and your help center.",
+      "sources": [
+       "P9"
+      ]
+     },
+     {
+      "text": "In the beta, median first reply time fell from 41 minutes to 26 minutes across 38 teams.",
+      "sources": [
+       "P10"
+      ]
+     },
+     {
+      "text": "Agents sent 62% of suggested replies with no edits.",
+      "sources": [
+       "P11"
+      ]
+     },
+     {
+      "text": "Every draft waits for an agent to send it, and nothing goes to a customer automatically.",
+      "sources": [
+       "P12"
+      ]
+     },
+     {
+      "text": "Included in the Pro plan at no extra cost.",
+      "sources": [
+       "P13"
+      ]
+     },
+     {
+      "text": "In a survey of 120 support leads, 71% said reading ticket history is the slowest part of replying.",
+      "sources": [
+       "M3"
+      ]
+     },
+     {
+      "text": "58% of those leads named AI sending a wrong answer to a customer as their top worry.",
+      "sources": [
+       "M4"
+      ]
+     },
+     {
+      "text": "Nothing reaches a customer without an agent's OK.",
+      "sources": [
+       "P12"
+      ]
+     }
+    ],
+    "cta": "Turn on Reply Assist in Settings."
+   },
+   "linkedin": {
+    "sentences": [
+     {
+      "text": "Nothing reaches a customer without an agent's OK.",
+      "sources": [
+       "P12"
+      ]
+     },
+     {
+      "text": "In the beta, median first reply time fell from 41 minutes to 26 minutes across 38 teams.",
+      "sources": [
+       "P10"
+      ]
+     },
+     {
+      "text": "Agents sent 62% of suggested replies with no edits.",
+      "sources": [
+       "P11"
+      ]
+     }
+    ],
+    "cta": "Turn on Reply Assist in Settings."
+   },
+   "in_app": {
+    "sentences": [
+     {
+      "text": "Nothing reaches a customer without an agent's OK.",
+      "sources": [
+       "P12"
+      ]
+     }
+    ],
+    "cta": "Turn on Reply Assist in Settings."
+   }
+  },
+  "reviewer.attempt1.json": {
+   "rubric": [
+    {
+     "q": "Every number traces to an evidence line",
+     "pass": true,
+     "why": ""
+    },
+    {
+     "q": "No strong words without a source that says them",
+     "pass": true,
+     "why": ""
+    },
+    {
+     "q": "Every channel has the call to action",
+     "pass": true,
+     "why": ""
+    },
+    {
+     "q": "Every channel fits its length limit",
+     "pass": true,
+     "why": ""
+    },
+    {
+     "q": "No personal data (emails, phone numbers)",
+     "pass": true,
+     "why": ""
+    }
+   ],
+   "verdict": "SHIP"
+  }
+ },
+ "summary": {
+  "steps": 6,
+  "model_calls": 4,
+  "retries": 1,
+  "failed_checks": 1,
+  "tokens": 3090,
+  "cost_usd": 0.01023,
+  "cost_if_all_large_usd": 0.02097,
+  "ms": 9673
+ }
+}
